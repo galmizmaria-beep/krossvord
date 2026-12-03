@@ -74,6 +74,12 @@ const css=`
 .cw-stage .cw-game .cw-start img,.cw-stage .cw-game .cw-final img{position:absolute;left:var(--cat-x);top:var(--cat-y);width:var(--cat-width);height:var(--cat-height);max-width:none;object-fit:contain}
 .cw-stage .cw-game{direction:ltr}
 .cw-stage .cw-game[dir=rtl] .cw-clue,.cw-stage .cw-game[dir=rtl] .cw-bubble,.cw-stage .cw-game[dir=rtl] .cw-start,.cw-stage .cw-game[dir=rtl] .cw-final,.cw-stage .cw-game[dir=rtl] .cw-questions,.cw-stage .cw-game[dir=rtl] .cw-keyboard-header{direction:rtl}
+.cw-stage .cw-game .cw-start{background:rgba(15,25,30,.28)!important}
+.cw-stage .cw-game .cw-start-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(760px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:28px 36px;background:var(--start-bg,#fff4df);color:var(--start-text,#233b48);border:2px solid var(--start-border,#e4d7bb);border-radius:var(--start-radius,24px);box-shadow:0 12px 40px #0003}
+.cw-stage .cw-game .cw-start .cw-start-card>img{position:static;flex:none;width:auto;height:auto;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px}
+.cw-stage .cw-game .cw-start-card h2{flex:none;font-size:36px;line-height:1.2;margin:0;max-width:100%;overflow-wrap:anywhere}
+.cw-stage .cw-game .cw-start-card p{flex:none;max-width:100%;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cw-stage .cw-game .cw-start-card button{flex:none;margin:4px 0 0}
 .cw-stage .cw-game .cw-final-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;width:min(780px,100%);max-height:100%;overflow:auto;padding:24px 32px;background:var(--final-bg,#fffdf4);color:var(--final-text,#263e35);border:2px solid color-mix(in srgb,var(--final-text,#263e35) 30%,transparent);border-radius:20px;box-shadow:0 12px 40px #0003}
 .cw-stage .cw-game .cw-final .cw-final-card>img{position:static;flex:none;width:auto;max-width:100%;height:200px;max-height:200px;object-fit:contain}
 .cw-stage .cw-game .cw-final-card h2,.cw-stage .cw-game .cw-final-card p{flex:none;margin:0;overflow-wrap:anywhere}.cw-stage .cw-game .cw-final-card .cw-review{flex:none;width:100%;max-width:100%;margin:0}
