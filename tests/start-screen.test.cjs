@@ -19,7 +19,7 @@ const {JSDOM}=require('jsdom'),fs=require('node:fs'),path=require('node:path'),a
  set('startTitle',title);set('instructions',instructions);
  set('startBackground','#fff1d2');set('startTextColor','#123456');set('startBorderColor','#987654');set('startRadius','36');
  const asset='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
- const input=$('#mediaFile');input.click=()=>{};Object.defineProperty(input,'files',{value:[new w.File([Buffer.from(asset.split(',')[1],'base64')],'cover.png',{type:'image/png'})]});
+ const input=$('#mediaFile');input.click=()=>{};Object.defineProperty(input,'files',{configurable:true,value:[new w.File([Buffer.from(asset.split(',')[1],'base64')],'cover.png',{type:'image/png'})]});
  $('#startUpload').click();await input.onchange();state().backgroundAsset=asset;$('#testMode').click();
  const card=$('.cw-start-card');assert(card);assert($('.cw-background'));assert.equal(card.querySelector('h2').textContent,title);assert.equal(card.querySelector('p').textContent,instructions.replace('\n',''));assert(card.querySelector('p br'));assert.equal(card.querySelector('img').src,asset);assert(!card.querySelector('h2').children.length,'Title is escaped');
  const vars={startBackground:'--start-bg',startTextColor:'--start-text',startBorderColor:'--start-border'};
@@ -33,5 +33,26 @@ const {JSDOM}=require('jsdom'),fs=require('node:fs'),path=require('node:path'),a
  $('#clearStartImage').click();assert(!state().startAsset);$('#undoBtn').click();assert.equal(state().startAsset,asset);$('#redoBtn').click();assert(!state().startAsset);
  const old={...saved};for(const key of ['startTitle','startAsset','startBackground','startTextColor','startBorderColor','startRadius'])delete old[key];const host=w.document.createElement('div');w.document.body.append(host);const oldGame=w.CrosswordGame.mount(host,old,{startScreen:true});assert(host.querySelector('.cw-start-card'));assert.equal(host.querySelector('.cw-game').style.getPropertyValue('--start-bg'),'#fff4df');oldGame.destroy();host.remove();
  change('showStartScreen',false);html=await w.__build();exported=new JSDOM(html,{runScripts:'dangerously',url:'https://offline.test/',pretendToBeVisual:true});assert(!exported.window.document.querySelector('.cw-start'));assert(exported.window.document.querySelector('.cw-grid'));exported.window.close();
- $('#undoBtn').click();assert.equal(state().showStartScreen,true);$('#redoBtn').click();assert.equal(state().showStartScreen,false);w.close();console.log('PASS: independent title-screen checkboxes, all four combinations, actual-game test mode, project persistence, exports, configurable cover card, image upload/removal, old projects and undo/redo.');
+ $('#undoBtn').click();assert.equal(state().showStartScreen,true);$('#redoBtn').click();assert.equal(state().showStartScreen,false);
+
+ // The title card can be designed before any crossword words are placed.
+ $('[data-section="crossword"]').click();$('#clearAllWords').click();
+ $('[data-section="project"]').click();assert($('.empty-project'));
+ change('showStartScreen',true);assert($('.cw-start-card'));
+ set('startTitle','Пряничная сказка');set('instructions','Моя инструкция');
+ set('startBackground','#efd3b2');set('startRadius','42');
+ assert.equal($('.cw-start-card h2').textContent,'Пряничная сказка');
+ assert.equal($('.cw-start-card p').textContent,'Моя инструкция');
+ assert.equal($('.cw-game').style.getPropertyValue('--start-bg'),'#efd3b2');
+ assert.equal($('.cw-game').style.getPropertyValue('--start-radius'),'42px');
+ const gif='R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+ Object.defineProperty(input,'files',{configurable:true,value:[new w.File([Buffer.from(gif,'base64')],'cover.gif',{type:'image/gif'})]});
+ $('#startUpload').click();await input.onchange();
+ assert.equal($('.cw-start-card img').getAttribute('src'),'data:image/gif;base64,'+gif);
+ assert.equal($('#clearStartImage').textContent,'Удалить картинку или GIF');
+ $('#clearStartImage').click();assert(!$('.cw-start-card img'));assert(!$('#clearStartImage'));
+ $('#undoBtn').click();assert($('.cw-start-card img'));$('#redoBtn').click();assert(!$('.cw-start-card img'));
+ $('#testMode').click();assert($('.cw-start-card'));$('.cw-start button').click();assert.match($('#toast').textContent,/Добавьте слова/);
+ $('#previewMode').click();change('hideStartScreenInEditor',true);assert($('.empty-project'));
+ w.close();console.log('PASS: independent title-screen checkboxes, all four combinations, actual-game test mode, project persistence, exports, configurable cover card, image upload/removal, old projects and undo/redo.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
