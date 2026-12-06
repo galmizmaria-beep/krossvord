@@ -50,8 +50,12 @@ const {JSDOM}=require('jsdom'),fs=require('node:fs'),path=require('node:path'),a
  $('#startUpload').click();await input.onchange();
  assert.equal($('.cw-start-card img').getAttribute('src'),'data:image/gif;base64,'+gif);
  assert.equal($('#clearStartImage').textContent,'Удалить картинку или GIF');
- $('#clearStartImage').click();assert(!$('.cw-start-card img'));assert(!$('#clearStartImage'));
+ $('#clearStartImage').click();assert(!$('.cw-start-card img'));assert($('#clearStartImage').disabled);
  $('#undoBtn').click();assert($('.cw-start-card img'));$('#redoBtn').click();assert(!$('.cw-start-card img'));
+ state().cat=true;state().catAsset='data:image/gif;base64,'+gif;state().companionId='custom';
+ $('[data-section="cat"]').click();assert($('#clearCompanionImage'));
+ $('[data-section="project"]').click();assert($('#clearStartImage').disabled);assert($('#clearCoverCompanion'));
+ $('#clearCoverCompanion').click();assert(!state().catAsset);assert.equal(state().companionId,'cat');assert(!$('#clearCoverCompanion'));
  $('#testMode').click();assert($('.cw-start-card'));$('.cw-start button').click();assert.match($('#toast').textContent,/Добавьте слова/);
  $('#previewMode').click();change('hideStartScreenInEditor',true);assert($('.empty-project'));
  w.close();console.log('PASS: independent title-screen checkboxes, all four combinations, actual-game test mode, project persistence, exports, configurable cover card, image upload/removal, old projects and undo/redo.');
