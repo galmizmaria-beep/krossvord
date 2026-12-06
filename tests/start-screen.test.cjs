@@ -7,9 +7,9 @@ const {JSDOM}=require('jsdom'),fs=require('node:fs'),path=require('node:path'),a
  const $=s=>w.document.querySelector(s),state=()=>w.__state();state().cat=false;$('[data-section="project"]').click();
  const change=(key,value)=>{const input=$('[data-key="'+key+'"]');assert(input);input.checked=value;input.dispatchEvent(new w.Event('change'));};
  for(const show of [true,false])for(const hide of [true,false]){
-  $('#previewMode').click();change('showStartScreen',show);change('hideStartScreenInEditor',hide);assert.equal(!!$('.cw-start'),show&&!hide);$('#testMode').click();assert.equal(!!$('.cw-start'),show);$('#previewMode').click();assert.equal(!!$('.cw-start'),show&&!hide);
+  $('#previewMode').click();change('showStartScreen',show);change('hideStartScreenInEditor',hide);assert.equal(!!$('.cw-start'),show);$('[data-section="crossword"]').click();assert.equal(!!$('.cw-start'),show&&!hide);$('#testMode').click();assert.equal(!!$('.cw-start'),show);$('#previewMode').click();assert.equal(!!$('.cw-start'),show&&!hide);$('[data-section="project"]').click();assert.equal(!!$('.cw-start'),show);
  }
- change('showStartScreen',true);change('hideStartScreenInEditor',true);assert(!$('.cw-start'));const project=await w.__withAssets();assert.equal(project.showStartScreen,true);assert.equal(project.hideStartScreenInEditor,true);
+ change('showStartScreen',true);change('hideStartScreenInEditor',true);assert($('.cw-start'));const project=await w.__withAssets();assert.equal(project.showStartScreen,true);assert.equal(project.hideStartScreenInEditor,true);
  let html=await w.__build(),exported=new JSDOM(html,{runScripts:'dangerously',url:'https://offline.test/',pretendToBeVisual:true});assert(exported.window.document.querySelector('.cw-start'));assert(!html.includes('hideStartScreenInEditor'));exported.window.close();
  await w.__genially();const embed=new JSDOM($('#geniallyHTML').value);const p=await w.CrosswordEmbed.decode(new URL(embed.window.document.querySelector('iframe').src).hash.slice(1));assert.equal(p.showStartScreen,true);assert.equal(p.hideStartScreenInEditor,undefined);embed.window.close();
  // The cover has its own opaque card, independent of the game background.

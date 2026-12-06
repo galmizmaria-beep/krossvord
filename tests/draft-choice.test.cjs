@@ -45,7 +45,29 @@ async function openEditor(store,{unavailable=false,failWrite=false}={}){
  assert.equal(editor.api.state().layout.words.length,0);assert(!editor.api.state().backgroundAsset);
  assert(editor.$('.empty-project'));assert(editor.$('#undoBtn').disabled);
  assert.equal(store.current.title,'Новый проект');assert.equal(store.current.words.length,0);
- assert.doesNotThrow(()=>editor.api.validate(structuredClone(store.current)));editor.close();
+ assert.doesNotThrow(()=>editor.api.validate(structuredClone(store.current)));
+ // A new empty project must support editing its cover before words are added.
+ editor.$('[data-section="project"]').click();
+ assert(editor.$('.cw-start-card'),'Show the cover while editing a new empty project');
+ const set=(key,value)=>{const input=editor.$('[data-key="'+key+'"]');input.value=value;input.dispatchEvent(new editor.w.Event('input'));input.dispatchEvent(new editor.w.Event('change'));input.dispatchEvent(new editor.w.Event('blur'));};
+ set('startTitle','Новая титульная страница');set('instructions','Моя инструкция');
+ set('startBackground','#abcdef');set('startTextColor','#123456');set('startBorderColor','#654321');set('startRadius','42');
+ assert.equal(editor.$('.cw-start-card h2').textContent,'Новая титульная страница');
+ assert.equal(editor.$('.cw-start-card p').textContent,'Моя инструкция');
+ for(const [prop,value]of [['--start-bg','#abcdef'],['--start-text','#123456'],['--start-border','#654321'],['--start-radius','42px']])assert.equal(editor.$('.cw-game').style.getPropertyValue(prop),value);
+ editor.$('#undoBtn').click();assert.equal(editor.$('.cw-game').style.getPropertyValue('--start-radius'),'24px');
+ editor.$('#redoBtn').click();assert.equal(editor.$('.cw-game').style.getPropertyValue('--start-radius'),'42px');
+ const media=editor.$('#mediaFile');let filePickerOpened=false;media.click=()=>{filePickerOpened=true;};
+ Object.defineProperty(media,'files',{value:[new editor.w.File([Buffer.from(saved.backgroundAsset.split(',')[1],'base64')],'cover.gif',{type:'image/gif'})]});
+ editor.$('#startUpload').click();assert(filePickerOpened);await media.onchange();
+ assert.equal(editor.$('.cw-start-card img').getAttribute('src'),saved.backgroundAsset);
+ editor.$('#clearStartImage').click();assert(!editor.api.state().startAsset);
+ editor.$('#undoBtn').click();assert.equal(editor.api.state().startAsset,saved.backgroundAsset);
+ editor.$('[data-section="crossword"]').click();assert(editor.$('.empty-project'));
+ editor.$('[data-section="project"]').click();assert.equal(editor.$('.cw-start-card h2').textContent,'Новая титульная страница');
+ editor.$('#testMode').click();assert(editor.$('.cw-start-card'));editor.$('.cw-start button').click();
+ assert(editor.$('#toast').textContent.includes('Добавьте слова'),'Empty game explains what to do when Play is pressed');
+ await editor.api.persist();editor.close();
  editor=await openEditor(store);assert(editor.$('#draftChoice').open,'Empty draft survives reopening');
  editor.$('#continueEditing').click();assert.equal(editor.api.state().words.length,0);editor.close();
  editor=await openEditor({current:saved},{failWrite:true});await editor.$('#startNewProject').onclick();
@@ -54,5 +76,5 @@ async function openEditor(store,{unavailable=false,failWrite=false}={}){
  assert(editor.$('#toast').textContent.includes('не удалось восстановить'));editor.close();
  editor=await openEditor({},{unavailable:true});assert(!editor.$('#draftChoice').open);
  assert(editor.$('#toast').textContent.includes('Автосохранение недоступно'));editor.close();
- console.log('PASS: first visit, returning draft choice, safe title, continue with assets, new empty project, persisted replacement, failed storage and corrupt draft.');
+ console.log('PASS: first visit, returning draft choice, safe title, continue with assets, new empty project, live cover text/colors/radius, image upload/removal, undo/redo, navigation, empty Play, persisted replacement, failed storage and corrupt draft.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
