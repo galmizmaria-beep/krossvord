@@ -152,7 +152,30 @@ $('#testMode').onclick=()=>setMode(true);$('#previewMode').onclick=()=>setMode(f
 $('#mobileView').onclick=()=>setDevice(true);$('#desktopView').onclick=()=>setDevice(false);function setDevice(mobile){$('#gameContainer').classList.toggle('mobile',mobile);$('#mobileView').classList.toggle('active',mobile);$('#desktopView').classList.toggle('active',!mobile);$('#canvasSize').textContent=mobile?'Мобильный формат':'Адаптивный формат';}
 $('#fullscreenBtn').onclick=()=>{let z=$('.preview-zone');z.classList.toggle('full-preview');$('#fullscreenBtn').textContent=z.classList.contains('full-preview')?'× Вернуться в мастерскую':'⛶ На весь экран';};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.preview-zone').classList.contains('full-preview'))$('#fullscreenBtn').click();});
 $('#helpBtn').onclick=()=>modal('<h2>Инструкция по работе</h2><p>1. Добавьте слова и вопросы по одному или списком.<br>2. Нажмите «Сгенерировать варианты» и выберите раскладку.<br>3. Настройте цвета, помощника, жизни и подсказки.<br>4. Перейдите в «Тестировать» и пройдите игру.<br>5. Сохраните проект или скачайте автономный HTML.</p><div class="hint-box">Нажатие на слово в списке открывает редактор ответа, вопроса и подсказки. В ручном режиме можно изменить координаты и направление слов.</div>');
-async function initDB(){try{db=await new Promise((resolve,reject)=>{let req=indexedDB.open('forest-crossword',1);req.onupgradeneeded=()=>req.result.createObjectStore('drafts');req.onsuccess=()=>resolve(req.result);req.onerror=reject;});let saved=await new Promise((resolve,reject)=>{let req=db.transaction('drafts').objectStore('drafts').get('current');req.onsuccess=()=>resolve(req.result);req.onerror=reject;});if(saved){try{validateProject(saved);await upgradeProject(saved);state={...structuredClone(projectDefaults),...saved};renderPanel();renderGame();$('#fileTitle').textContent=state.title;}catch{toast('Предыдущий черновик не удалось восстановить. Открыт пример.');}}}catch{toast('Автосохранение недоступно. Сохраняйте проект в файл.');}}
+async function initDB(){try{db=await new Promise((resolve,reject)=>{let req=indexedDB.open('forest-crossword',1);req.onupgradeneeded=()=>req.result.createObjectStore('drafts');req.onsuccess=()=>resolve(req.result);req.onerror=reject;});let saved=await new Promise((resolve,reject)=>{let req=db.transaction('drafts').objectStore('drafts').get('current');req.onsuccess=()=>resolve(req.result);req.onerror=reject;});if(saved){try{validateProject(saved);await upgradeProject(saved);showDraftChoice(saved);}catch{toast('Предыдущий черновик не удалось восстановить. Открыт пример.');}}}catch{toast('Автосохранение недоступно. Сохраняйте проект в файл.');}}
+function showDraftChoice(saved){
+ const dialog=$('#draftChoice');
+ $('#draftProjectTitle').textContent=saved.title||'Без названия';
+ dialog.oncancel=event=>event.preventDefault();
+ const openProject=project=>{
+  clearTimeout(saveTimer);cancelGeneration();
+  state=project;history=[];future=[];variants=[];variantsKey=null;wordSearch='';wordFilter='all';selectedOverlay=null;
+  renderPanel();renderGame();updateHistory();$('#fileTitle').textContent=state.title;
+  dialog.close();
+ };
+ $('#continueEditing').onclick=()=>{
+  openProject({...structuredClone(projectDefaults),...saved});
+  dirty=false;$('#saveStatus').textContent='Черновик сохранён в браузере';
+ };
+ $('#startNewProject').onclick=async()=>{
+  const project=structuredClone(projectDefaults);
+  project.title='Новый проект';project.description='';project.instructions='';project.words=[];
+  project.layout={words:[],missing:[],rows:project.size,cols:project.size,crossings:0};
+  openProject(project);dirty=true;$('#saveStatus').textContent='Сохраняем черновик…';
+  await persist();
+ };
+ dialog.showModal();
+}
 async function persist(){if(!db){$('#saveStatus').textContent='Сохраните проект в файл';return;}try{await new Promise((resolve,reject)=>{let tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put(structuredClone(state),'current');tx.oncomplete=resolve;tx.onerror=reject;});$('#saveStatus').textContent='Черновик сохранён в браузере';dirty=false;}catch{$('#saveStatus').textContent='Сохраните проект в файл';}}
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});renderNav();renderPanel();renderGame();updateHistory();initDB();
 
