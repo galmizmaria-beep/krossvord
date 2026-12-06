@@ -54,7 +54,7 @@ const css=`
 .cw-stage .cw-game .cw-questions button{background:transparent!important;color:var(--question-color)!important;font:inherit;padding:9px 8px;border:0;text-align:start}
 .cw-stage .cw-game .cw-questions .cw-question-item{display:flex;width:100%;gap:4px;font-size:16px;line-height:1.5;border-radius:8px}
 .cw-stage .cw-game .cw-question-item:hover,.cw-stage .cw-game .cw-question-item[aria-current=true]{box-shadow:inset 0 0 0 1px currentColor}
-.cw-stage .cw-game .cw-question-item.is-solved .cw-question-text{text-decoration:line-through;text-decoration-thickness:2px;opacity:.65}
+.cw-stage .cw-game .cw-questions[data-strike-solved] .cw-question-item.is-solved .cw-question-text{text-decoration:line-through;text-decoration-thickness:2px;opacity:.65}
 .cw-stage .cw-game .cw-questions .cw-questions-close{font-size:28px;line-height:1;padding:6px 10px}
 .cw-stage .cw-game .questions-toggle{flex:none;align-self:flex-start;width:36px;height:36px;padding:0;border:1px solid currentColor;border-radius:50%;font-size:22px;margin:0;color:var(--question-color)}
 .cw-stage .cw-game .cw-clue .questions-toggle,.cw-stage .cw-game .cw-clue .next-word{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;flex:none;height:36px;min-width:36px;margin:0;line-height:1;padding:0 8px}

@@ -43,6 +43,21 @@ const dir=path.resolve(__dirname,'../dist');
  const obsolete=api.generate();api.updateWords(p.words.filter(word=>word.id!==p.words[0].id));api.change(true);await obsolete;assert.equal(api.variants().length,0);assert(!$('#generate').disabled);
  // Failed workers fall back to asynchronous generation, including after undo.
  w.Worker=class{constructor(){throw Error('Worker blocked');}};await api.generate();assert(api.variants().length);$('#undoBtn').click();$('#undoBtn').click();assert.equal(api.variants().length,0);assert.equal(w.document.querySelectorAll('[data-variant]').length,0);
+ $('#manualHelp').click();assert($('#modal').open);assert.equal($('#modal h2').textContent,'Как разместить слова вручную');
+ assert($('#modalContent').textContent.includes('КОТ'));$('#closeManualHelp').click();assert(!$('#modal').open);
+ $('#clearAllWords').click();$('[data-mode="manual"]').click();
+ for(const [answer,clue] of [['КОТ','Домашнее животное'],['ОСА','Полосатое насекомое']]){
+  $('#addWord').click();$('#wordAnswer').value=answer;$('#wordClue').value=clue;await $('#confirmWord').onclick();
+ }
+ const place=(index,r,c,dir)=>{
+  const row=w.document.querySelectorAll('[data-place-id]')[index];
+  row.querySelector('[data-r]').value=r;row.querySelector('[data-c]').value=c;
+  row.querySelector('[data-dir]').value=dir;row.querySelector('[data-place]').click();
+ };
+ place(0,'2.5','2','h');assert.equal(api.state().layout.words.length,0);
+ place(0,'2','2','h');place(1,'2','3','v');assert.equal(api.state().layout.crossings,1);
+ assert.equal(JSON.stringify(api.state().layout.words.map(({answer,r,c,dir})=>[answer,r,c,dir])),JSON.stringify([['КОТ',1,1,'h'],['ОСА',1,2,'v']]));
+ assert.equal(api.state().layout.missing.length,0);
  assert.equal(errors.length,0,errors.join('\n'));w.close();
  console.log('PASS: manual positions and metadata, stale variants and undo, search/filter, attachment previews, actual worker, progress, cancellation, stale results and fallback.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
