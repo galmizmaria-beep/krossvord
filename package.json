@@ -1,6 +1,6 @@
 {
   "name": "crossword-forest-workshop",
-  "version": "1.15.0",
+  "version": "1.14.0",
   "private": true,
   "description": "Автономная лесная мастерская учебных кроссвордов",
   "scripts": {
