@@ -3,11 +3,18 @@
 // Old srcdoc exports already contain relative script URLs. Keep their original runtime.
 if(typeof document!=='undefined'&&document.currentScript){const source=new URL(document.currentScript.src,document.baseURI);if(source.pathname.endsWith('/dist/embed.js')&&source.searchParams.get('v')==='1.12.1'&&document.getElementById('crossword-payload')){const base=document.querySelector('base');if(base)base.href=new URL('releases/1.12.1/',source).href;}}
 
-const version='1.15.1',maxProjectBytes=64*1024*1024,maxLinkChars=2000000,maxEmbeddedChars=90000000;
+const version='1.15.2',maxProjectBytes=64*1024*1024,maxLinkChars=2000000,maxEmbeddedChars=90000000;
 const playerURL='https://galmizmaria-beep.github.io/krossvord/dist/releases/'+version+'/player.html';
 function base64(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function retainEmbeddedFonts(p){
+ if(!p.fontAssets)return;
+ const families=new Set(root.CrosswordFonts?.families(p)||[p.gridFont,...Object.values(p.typography||{}).map(style=>style?.family)]);
+ const signature=parts=>JSON.stringify(parts.map(part=>[part.range||'',String(part.weight||'400'),part.style||'normal',part.data||part.url]));
+ p.fontAssets=Object.fromEntries(Object.entries(p.fontAssets).filter(([family,parts])=>{if(!families.has(family))return false;const shipped=root.CrosswordFonts?.parts(family)||[];return !shipped.length||signature(parts)!==signature(shipped);}));
+ if(!Object.keys(p.fontAssets).length)delete p.fontAssets;
+}
 async function encode(project){
- const p=JSON.parse(JSON.stringify(project));delete p.fontAssets;delete p.description;delete p.hideStartScreenInEditor;
+ const p=JSON.parse(JSON.stringify(project));retainEmbeddedFonts(p);delete p.description;delete p.hideStartScreenInEditor;
  const bytes=new TextEncoder().encode(JSON.stringify(p));
  if(bytes.length>maxProjectBytes){const error=Error('Общий объём данных игры превышает 64 МБ. Скачайте автономный HTML или удалите ненужные вложения.');error.code='EMBED_TOO_LARGE';throw error;}
  if(typeof CompressionStream==='function'){
@@ -43,7 +50,7 @@ async function create(project){
 }
 function iframe(url){const u=new URL(url);if(u.protocol!=='https:')throw Error('Нужна HTTPS-ссылка на игру.');const safe=u.href.replace(/&/g,'&amp;').replace(/"/g,'&quot;');return '<iframe src="'+safe+'" width="1280" height="720" style="width:100%;height:100%;aspect-ratio:16/9;border:0;display:block;background:transparent" title="Crossword game" allow="fullscreen" allowfullscreen></iframe>';}
 async function prepare(project){
- const p=JSON.parse(JSON.stringify(project));delete p.fontAssets;
+ const p=JSON.parse(JSON.stringify(project));retainEmbeddedFonts(p);
  p.layout.words=p.layout.words.map(({id,answer,r,c,dir,num})=>({id,answer,r,c,dir,num}));
  return create(p);
 }
